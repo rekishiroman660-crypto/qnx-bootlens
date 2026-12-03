@@ -1,0 +1,77 @@
+$ cat examples/robot-contract.json
+{
+  "wait_budget_seconds": 5.0,
+  "services": {
+    "robot-state-service": {"provides": ["/dev/robot-state"], "long_running": true},
+    "robot-panel": {"requires": ["/dev/robot-state"]}
+  }
+}
+
+exit=0
+
+$ python -m bootlens examples/robot-broken.build --contract examples/robot-contract.json --brief
+BootLens 1.0 | QNX 8.0 | x86_64 | ISSUES
+3 image entries | 5 boot actions | configured waits <= 8s
+Static host analysis only; no mkifs build, target execution, ABI proof or boot-time measurement.
+
+L001 WARNING  Q203  libc.so is listed but the QNX 8 runtime linker path is unresolved
+L001 WARNING  Q305  Configured wait ceilings total 8s, exceeding 5s budget
+L009 WARNING  Q301  Wait occurs before declared provider starts: /dev/robot-state
+L010 WARNING  Q206  QNX runtime linker path unresolved at this launch
+L010 WARNING  Q303  Contract-defined long-running service is in foreground: robot-state-service
+L011 WARNING  Q202  Executable not found in declared image: robot-panel
+L011 WARNING  Q206  QNX runtime linker path unresolved at this launch
+L011 WARNING  Q304  Consumer lacks a preceding synchronization point: /dev/robot-state
+
+exit=1
+
+$ cat examples/robot-fixed.build
+# Original demonstration fixture; not a BSP or a boot-tested image.
+[virtual=x86_64,bios] .bootstrap = {
+    startup-x86
+    PATH=/proc/boot:/bin
+    procnto-smp-instr
+}
+[+script] .script = {
+    display_msg "BootLens inspection demo"
+    procmgr_symlink /proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2
+    robot-state-service &
+    waitfor /dev/robot-state 2.0
+    robot-panel &
+    display_msg "Boot configuration end"
+}
+libc.so
+ldqnx-64.so.2
+robot-state-service
+robot-panel
+
+exit=0
+
+$ python -m bootlens examples/robot-fixed.build --contract examples/robot-contract.json --brief
+BootLens 1.0 | QNX 8.0 | x86_64 | NO_FINDINGS
+4 image entries | 6 boot actions | configured waits <= 2s
+Static host analysis only; no mkifs build, target execution, ABI proof or boot-time measurement.
+
+No findings within the supported static checks.
+
+exit=0
+
+$ python -m bootlens examples/unsupported.build --brief
+BootLens 1.0 | QNX 8.0 | unknown | INCOMPLETE
+1 image entries | 0 boot actions | configured waits <= 0s
+Static host analysis only; no mkifs build, target execution, ABI proof or boot-time measurement.
+
+L001 COVERAGE C001  Architecture is not explicitly x86_64 or aarch64le
+L001 COVERAGE C001  No inline bootstrap; this version analyzes bootable IFS buildfiles
+L002 COVERAGE C001  Unmodeled mkifs attributes: include
+
+exit=2
+
+$ python -m unittest discover -s tests
+..........................................
+----------------------------------------------------------------------
+Ran 42 tests in 0.659s
+
+OK
+
+exit=0

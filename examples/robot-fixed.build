@@ -1,0 +1,18 @@
+# Original demonstration fixture; not a BSP or a boot-tested image.
+[virtual=x86_64,bios] .bootstrap = {
+    startup-x86
+    PATH=/proc/boot:/bin
+    procnto-smp-instr
+}
+[+script] .script = {
+    display_msg "BootLens inspection demo"
+    procmgr_symlink /proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2
+    robot-state-service &
+    waitfor /dev/robot-state 2.0
+    robot-panel &
+    display_msg "Boot configuration end"
+}
+libc.so
+ldqnx-64.so.2
+robot-state-service
+robot-panel

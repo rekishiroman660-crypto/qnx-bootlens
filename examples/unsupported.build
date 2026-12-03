@@ -1,0 +1,2 @@
+# Deliberately outside the documented BootLens subset.
+[+include] board-fragment.build

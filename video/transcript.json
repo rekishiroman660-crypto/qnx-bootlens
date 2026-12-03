@@ -1,0 +1,103 @@
+[
+  {
+    "label": "01 / DECLARE",
+    "title": "Make application assumptions visible",
+    "command": [
+      "cat",
+      "examples/robot-contract.json"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.001639,
+    "stdout": "{\n  \"wait_budget_seconds\": 5.0,\n  \"services\": {\n    \"robot-state-service\": {\"provides\": [\"/dev/robot-state\"], \"long_running\": true},\n    \"robot-panel\": {\"requires\": [\"/dev/robot-state\"]}\n  }\n}\n",
+    "stderr": "",
+    "duration_seconds": 12,
+    "caption": "A resource provider, its consumer, and a timeout budget.\nThis contract describes the example application; it is not an OS guarantee."
+  },
+  {
+    "label": "02 / INSPECT",
+    "title": "Catch boot configuration mistakes",
+    "command": [
+      "python",
+      "-m",
+      "bootlens",
+      "examples/robot-broken.build",
+      "--contract",
+      "examples/robot-contract.json",
+      "--brief"
+    ],
+    "exit_code": 1,
+    "elapsed_seconds": 0.029574,
+    "stdout": "BootLens 1.0 | QNX 8.0 | x86_64 | ISSUES\n3 image entries | 5 boot actions | configured waits <= 8s\nStatic host analysis only; no mkifs build, target execution, ABI proof or boot-time measurement.\n\nL001 WARNING  Q203  libc.so is listed but the QNX 8 runtime linker path is unresolved\nL001 WARNING  Q305  Configured wait ceilings total 8s, exceeding 5s budget\nL009 WARNING  Q301  Wait occurs before declared provider starts: /dev/robot-state\nL010 WARNING  Q206  QNX runtime linker path unresolved at this launch\nL010 WARNING  Q303  Contract-defined long-running service is in foreground: robot-state-service\nL011 WARNING  Q202  Executable not found in declared image: robot-panel\nL011 WARNING  Q206  QNX runtime linker path unresolved at this launch\nL011 WARNING  Q304  Consumer lacks a preceding synchronization point: /dev/robot-state\n",
+    "stderr": "",
+    "duration_seconds": 24,
+    "caption": "Eight warnings: missing executable, linker path, foreground service and ordering.\nEach finding points to a source line; the full CLI adds repair guidance."
+  },
+  {
+    "label": "03 / REPAIR",
+    "title": "Fix the image and the startup sequence",
+    "command": [
+      "cat",
+      "examples/robot-fixed.build"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.001442,
+    "stdout": "# Original demonstration fixture; not a BSP or a boot-tested image.\n[virtual=x86_64,bios] .bootstrap = {\n    startup-x86\n    PATH=/proc/boot:/bin\n    procnto-smp-instr\n}\n[+script] .script = {\n    display_msg \"BootLens inspection demo\"\n    procmgr_symlink /proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2\n    robot-state-service &\n    waitfor /dev/robot-state 2.0\n    robot-panel &\n    display_msg \"Boot configuration end\"\n}\nlibc.so\nldqnx-64.so.2\nrobot-state-service\nrobot-panel\n",
+    "stderr": "",
+    "duration_seconds": 20,
+    "caption": "Map the runtime linker, start the provider in background, then wait for its path.\nPackage the consumer and reduce the configured timeout to 2 seconds."
+  },
+  {
+    "label": "04 / VERIFY",
+    "title": "Re-run the same host checks",
+    "command": [
+      "python",
+      "-m",
+      "bootlens",
+      "examples/robot-fixed.build",
+      "--contract",
+      "examples/robot-contract.json",
+      "--brief"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.039134,
+    "stdout": "BootLens 1.0 | QNX 8.0 | x86_64 | NO_FINDINGS\n4 image entries | 6 boot actions | configured waits <= 2s\nStatic host analysis only; no mkifs build, target execution, ABI proof or boot-time measurement.\n\nNo findings within the supported static checks.\n",
+    "stderr": "",
+    "duration_seconds": 18,
+    "caption": "No findings within this static subset. Four image declarations, six boot actions.\nThe 8-to-2-second change is a timeout configuration change, not a measured speedup."
+  },
+  {
+    "label": "05 / BOUNDARY",
+    "title": "Unknown syntax never gets a clean verdict",
+    "command": [
+      "python",
+      "-m",
+      "bootlens",
+      "examples/unsupported.build",
+      "--brief"
+    ],
+    "exit_code": 2,
+    "elapsed_seconds": 0.043167,
+    "stdout": "BootLens 1.0 | QNX 8.0 | unknown | INCOMPLETE\n1 image entries | 0 boot actions | configured waits <= 0s\nStatic host analysis only; no mkifs build, target execution, ABI proof or boot-time measurement.\n\nL001 COVERAGE C001  Architecture is not explicitly x86_64 or aarch64le\nL001 COVERAGE C001  No inline bootstrap; this version analyzes bootable IFS buildfiles\nL002 COVERAGE C001  Unmodeled mkifs attributes: include\n",
+    "stderr": "",
+    "duration_seconds": 16,
+    "caption": "Includes need further analysis. BootLens returns INCOMPLETE with exit code 2.\nNo QNX SDK build, emulator boot or hardware result is claimed."
+  },
+  {
+    "label": "06 / REPRODUCE",
+    "title": "Local, inspectable and dependency-free at runtime",
+    "command": [
+      "python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.75569,
+    "stdout": "",
+    "stderr": "..........................................\n----------------------------------------------------------------------\nRan 42 tests in 0.659s\n\nOK\n",
+    "duration_seconds": 14,
+    "caption": "Core and local HTTP tests exercise repaired inputs, mutations, ELF headers and limits.\nRun the CLI with Python 3.10+; export structured JSON for your build pipeline."
+  }
+]

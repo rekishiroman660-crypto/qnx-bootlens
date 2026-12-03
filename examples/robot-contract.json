@@ -1,0 +1,7 @@
+{
+  "wait_budget_seconds": 5.0,
+  "services": {
+    "robot-state-service": {"provides": ["/dev/robot-state"], "long_running": true},
+    "robot-panel": {"requires": ["/dev/robot-state"]}
+  }
+}

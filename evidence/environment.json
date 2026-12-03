@@ -1,0 +1,16 @@
+{
+  "os": "Linux",
+  "machine": "x86_64",
+  "python": "3.12.14",
+  "logical_cpus_visible": 9,
+  "memory_kib_visible": 10206472,
+  "disk_free_gib": 58.1,
+  "tools": {
+    "qcc": false,
+    "mkifs": false,
+    "qemu-system-x86_64": false,
+    "ffmpeg": true,
+    "chromium": true
+  },
+  "browser_limitation": "Chromium blocked by AF_UNIX socket restriction; escalation denied by approval configuration. Browser rendering not tested. HTTP tests run locally within the test process."
+}

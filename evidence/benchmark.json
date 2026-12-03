@@ -1,0 +1,9 @@
+{
+  "input": "examples/robot-fixed.build",
+  "iterations": 500,
+  "median_ms": 0.2897059994211304,
+  "p95_ms": 0.4493359992920887,
+  "min_ms": 0.2686339994397713,
+  "max_ms": 0.7353070013778051,
+  "meaning": "Host analyzer execution only; no target boot measured."
+}

@@ -1,0 +1,165 @@
+{
+  "tool": "BootLens",
+  "version": "1.0.0",
+  "qnx_version": "8.0",
+  "status": "ISSUES",
+  "counts": {
+    "error": 0,
+    "warning": 8,
+    "coverage": 0
+  },
+  "architecture": "x86_64",
+  "source_sha256": "ffda72f7f2b0bceaab67348d9b36f99d23270f078d245afeaa2e279253aa3f0b",
+  "findings": [
+    {
+      "code": "Q203",
+      "severity": "warning",
+      "line": 1,
+      "message": "libc.so is listed but the QNX 8 runtime linker path is unresolved",
+      "fix": "Provide /usr/lib/ldqnx-64.so.2 directly or via procmgr_symlink before dynamic executables run.",
+      "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkifs.html"
+    },
+    {
+      "code": "Q305",
+      "severity": "warning",
+      "line": 1,
+      "message": "Configured wait ceilings total 8s, exceeding 5s budget",
+      "fix": "Review timeouts; this sum is not measured boot time and excludes process execution.",
+      "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkifs.html"
+    },
+    {
+      "code": "Q301",
+      "severity": "warning",
+      "line": 9,
+      "message": "Wait occurs before declared provider starts: /dev/robot-state",
+      "fix": "Start the contract-defined provider before this wait.",
+      "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkifs.html"
+    },
+    {
+      "code": "Q206",
+      "severity": "warning",
+      "line": 10,
+      "message": "QNX runtime linker path unresolved at this launch",
+      "fix": "If dynamically linked, provide the runtime linker before this command; static linkage is not inferred.",
+      "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkifs.html"
+    },
+    {
+      "code": "Q303",
+      "severity": "warning",
+      "line": 10,
+      "message": "Contract-defined long-running service is in foreground: robot-state-service",
+      "fix": "Add & if the service does not self-daemonize or exit; otherwise revise the contract.",
+      "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkifs.html"
+    },
+    {
+      "code": "Q202",
+      "severity": "warning",
+      "line": 11,
+      "message": "Executable not found in declared image: robot-panel",
+      "fix": "Add its image entry, correct PATH, or verify the filesystem supplying it is mounted before use.",
+      "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkifs.html"
+    },
+    {
+      "code": "Q206",
+      "severity": "warning",
+      "line": 11,
+      "message": "QNX runtime linker path unresolved at this launch",
+      "fix": "If dynamically linked, provide the runtime linker before this command; static linkage is not inferred.",
+      "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkifs.html"
+    },
+    {
+      "code": "Q304",
+      "severity": "warning",
+      "line": 11,
+      "message": "Consumer lacks a preceding synchronization point: /dev/robot-state",
+      "fix": "After the provider starts, use foreground waitfor/reopen before this consumer.",
+      "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkifs.html"
+    }
+  ],
+  "inventory": [
+    {
+      "target": "/proc/boot/libc.so",
+      "source": "libc.so",
+      "type": "file",
+      "line": 14
+    },
+    {
+      "target": "/proc/boot/ldqnx-64.so.2",
+      "source": "ldqnx-64.so.2",
+      "type": "file",
+      "line": 15
+    },
+    {
+      "target": "/proc/boot/robot-state-service",
+      "source": "robot-state-service",
+      "type": "file",
+      "line": 16
+    }
+  ],
+  "timeline": [
+    {
+      "line": 8,
+      "command": "display_msg",
+      "args": [
+        "BootLens inspection demo"
+      ],
+      "background": false,
+      "internal": true,
+      "wait_seconds": 0,
+      "provides": [],
+      "requires": []
+    },
+    {
+      "line": 9,
+      "command": "waitfor",
+      "args": [
+        "/dev/robot-state",
+        "8.0"
+      ],
+      "background": false,
+      "internal": true,
+      "wait_seconds": 8.0,
+      "provides": [],
+      "requires": []
+    },
+    {
+      "line": 10,
+      "command": "robot-state-service",
+      "args": [],
+      "background": false,
+      "internal": false,
+      "wait_seconds": 0,
+      "provides": [
+        "/dev/robot-state"
+      ],
+      "requires": []
+    },
+    {
+      "line": 11,
+      "command": "robot-panel",
+      "args": [],
+      "background": true,
+      "internal": false,
+      "wait_seconds": 0,
+      "provides": [],
+      "requires": [
+        "/dev/robot-state"
+      ]
+    },
+    {
+      "line": 12,
+      "command": "display_msg",
+      "args": [
+        "Boot configuration end"
+      ],
+      "background": false,
+      "internal": true,
+      "wait_seconds": 0,
+      "provides": [],
+      "requires": []
+    }
+  ],
+  "wait_ceiling_seconds": 8.0,
+  "host_checks": [],
+  "scope": "Static host analysis only; no mkifs build, target execution, ABI proof or boot-time measurement."
+}

@@ -1,0 +1,119 @@
+{
+  "tool": "BootLens",
+  "version": "1.0.0",
+  "qnx_version": "8.0",
+  "status": "NO_FINDINGS",
+  "counts": {
+    "error": 0,
+    "warning": 0,
+    "coverage": 0
+  },
+  "architecture": "x86_64",
+  "source_sha256": "847a90841f6f90a398054a9d5f3afa7e9d0b7e03977591e21af712a544b31372",
+  "findings": [],
+  "inventory": [
+    {
+      "target": "/proc/boot/libc.so",
+      "source": "libc.so",
+      "type": "file",
+      "line": 15
+    },
+    {
+      "target": "/proc/boot/ldqnx-64.so.2",
+      "source": "ldqnx-64.so.2",
+      "type": "file",
+      "line": 16
+    },
+    {
+      "target": "/proc/boot/robot-state-service",
+      "source": "robot-state-service",
+      "type": "file",
+      "line": 17
+    },
+    {
+      "target": "/proc/boot/robot-panel",
+      "source": "robot-panel",
+      "type": "file",
+      "line": 18
+    }
+  ],
+  "timeline": [
+    {
+      "line": 8,
+      "command": "display_msg",
+      "args": [
+        "BootLens inspection demo"
+      ],
+      "background": false,
+      "internal": true,
+      "wait_seconds": 0,
+      "provides": [],
+      "requires": []
+    },
+    {
+      "line": 9,
+      "command": "procmgr_symlink",
+      "args": [
+        "/proc/boot/ldqnx-64.so.2",
+        "/usr/lib/ldqnx-64.so.2"
+      ],
+      "background": false,
+      "internal": true,
+      "wait_seconds": 0,
+      "provides": [],
+      "requires": []
+    },
+    {
+      "line": 10,
+      "command": "robot-state-service",
+      "args": [],
+      "background": true,
+      "internal": false,
+      "wait_seconds": 0,
+      "provides": [
+        "/dev/robot-state"
+      ],
+      "requires": []
+    },
+    {
+      "line": 11,
+      "command": "waitfor",
+      "args": [
+        "/dev/robot-state",
+        "2.0"
+      ],
+      "background": false,
+      "internal": true,
+      "wait_seconds": 2.0,
+      "provides": [],
+      "requires": []
+    },
+    {
+      "line": 12,
+      "command": "robot-panel",
+      "args": [],
+      "background": true,
+      "internal": false,
+      "wait_seconds": 0,
+      "provides": [],
+      "requires": [
+        "/dev/robot-state"
+      ]
+    },
+    {
+      "line": 13,
+      "command": "display_msg",
+      "args": [
+        "Boot configuration end"
+      ],
+      "background": false,
+      "internal": true,
+      "wait_seconds": 0,
+      "provides": [],
+      "requires": []
+    }
+  ],
+  "wait_ceiling_seconds": 2.0,
+  "host_checks": [],
+  "scope": "Static host analysis only; no mkifs build, target execution, ABI proof or boot-time measurement."
+}
